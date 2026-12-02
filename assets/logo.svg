@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" role="img" aria-label="Glasshouse logo">
+  <rect width="64" height="64" rx="14" fill="#0F766E"/>
+  <rect x="14" y="30" width="36" height="24" fill="#ffffff" fill-opacity="0.18"/>
+  <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polyline points="8,30 32,10 56,30"/>
+    <polyline points="14,30 14,54 50,54 50,30"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.9">
+    <line x1="32" y1="31" x2="32" y2="53"/>
+    <line x1="15" y1="42" x2="49" y2="42"/>
+  </g>
+</svg>

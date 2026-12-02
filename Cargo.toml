@@ -1,0 +1,70 @@
+[package]
+name = "glasshouse"
+version = "0.1.0"
+edition = "2024"
+description = "LAN-only RDP server that shares the logged-in Windows desktop"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+bytes = "1"
+clap = { version = "4", features = ["derive", "env"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+argon2 = { version = "0.5", features = ["std", "rand"] }
+rcgen = "0.14"
+sha2 = "0.10"
+time = "0.3"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+directories = "5"
+rpassword = "7"
+# RDP protocol. Default features (QOI/zstd codecs) are off: they need a C
+# compiler for the target and standard clients (mstsc) do not use them.
+ironrdp-server = { version = "0.13", default-features = false, features = ["helper"] }
+ironrdp-pdu = "0.9"
+ironrdp-cliprdr = "0.7"
+ironrdp-displaycontrol = "0.8"
+ironrdp-core = "0.2"
+ironrdp-rdpsnd = "0.9"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Environment",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-service = "0.8"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[dev-dependencies]
+ironrdp-async = "0.10"
+ironrdp-connector = "0.10"
+ironrdp-tokio = "0.10"
+tempfile = "3.27.0"
