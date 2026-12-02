@@ -13,6 +13,8 @@ env:
 jobs:
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: write # needed by the release step (default token is read-only)
     steps:
       - uses: actions/checkout@v4
       - uses: ilammy/setup-nasm@v1
