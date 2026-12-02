@@ -21,9 +21,8 @@ serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 directories = "5"
 rpassword = "7"
-# RDP protocol. Default features (QOI/zstd codecs) are off: they need a C
-# compiler for the target and standard clients (mstsc) do not use them.
-ironrdp-server = { version = "0.13", default-features = false, features = ["helper"] }
+# RDP protocol. QOI/zstd codecs stay off (need a C compiler; mstsc does not use them).
+ironrdp-server = { version = "0.13", default-features = false, features = ["helper", "rayon"] }
 ironrdp-pdu = "0.9"
 ironrdp-cliprdr = "0.7"
 ironrdp-displaycontrol = "0.8"

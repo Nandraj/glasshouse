@@ -126,7 +126,18 @@ fn pump(mut src: Box<dyn ScreenSource>, tx: mpsc::Sender<DisplayUpdate>, fps: u3
     let (mut w, mut h) = align_size(src.size().0, src.size().1);
     let mut acc: Option<Rect> = Some(Rect { x: 0, y: 0, w, h });
     let mut last_send = Instant::now() - interval;
+    // Debug statistics: `RUST_LOG=glasshouse=debug`
+    let (mut stat_t, mut frames, mut pixels, mut busy) = (Instant::now(), 0u32, 0u64, 0u32);
     loop {
+        if stat_t.elapsed() >= Duration::from_secs(5) {
+            debug!(
+                fps = frames as f32 / stat_t.elapsed().as_secs_f32(),
+                avg_kpixels = if frames > 0 { pixels / frames as u64 / 1000 } else { 0 },
+                encoder_busy_skips = busy,
+                "capture stats"
+            );
+            (stat_t, frames, pixels, busy) = (Instant::now(), 0, 0, 0);
+        }
         if tx.is_closed() {
             debug!("display channel closed; capture thread exiting");
             return Ok(());
@@ -155,6 +166,7 @@ fn pump(mut src: Box<dyn ScreenSource>, tx: mpsc::Sender<DisplayUpdate>, fps: u3
             std::thread::sleep(interval - since);
         }
         if tx.capacity() == 0 {
+            busy += 1;
             continue; // encoder busy: keep accumulating
         }
         let (fb, stride) = src.framebuffer();
@@ -162,7 +174,10 @@ fn pump(mut src: Box<dyn ScreenSource>, tx: mpsc::Sender<DisplayUpdate>, fps: u3
             acc = None;
             continue;
         };
+        let area = update.width.get() as u64 * update.height.get() as u64;
         if tx.try_send(DisplayUpdate::Bitmap(update)).is_ok() {
+            frames += 1;
+            pixels += area;
             acc = None;
             last_send = Instant::now();
         }
